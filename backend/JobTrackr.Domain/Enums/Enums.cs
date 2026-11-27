@@ -10,7 +10,7 @@ namespace JobTrackr.Domain.Enums
     public enum WorkMode { Onsite, Hybrid, Remote }
     public enum InterviewType { HR, Technical, Managerial, Final }
     public enum InterviewOutcome { Pending, Passed, Failed }
-    public static class Role
+    public static class Roles
     {
         public const string Admin = "Admin";
         public const string User = "User";
