@@ -1,4 +1,4 @@
-﻿using JobTrackr.Domain.Entities;
+using JobTrackr.Domain.Entities;
 using JobTrackr.Infrastructure.Identity;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
@@ -19,6 +19,15 @@ public class AppDbContext : IdentityDbContext<ApplicationUser, IdentityRole<Guid
     public DbSet<MatchResult> MatchResults => Set<MatchResult>();
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
 
+    protected override void ConfigureConventions(ModelConfigurationBuilder b)
+    {
+        base.ConfigureConventions(b);
+
+        // Keep every DateTime UTC end-to-end; see UtcDateTimeConverter.
+        b.Properties<DateTime>().HaveConversion<UtcDateTimeConverter>();
+        b.Properties<DateTime?>().HaveConversion<NullableUtcDateTimeConverter>();
+    }
+   
     protected override void OnModelCreating(ModelBuilder b)
     {
         base.OnModelCreating(b);   // required for Identity tables
