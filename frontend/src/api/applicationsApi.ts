@@ -6,6 +6,7 @@ import type {
   ApplicationQuery,
   ApplicationStatus,
   PagedResult,
+  ApplicationSummary 
 } from '../types/api'
 
 export async function fetchApplications(
@@ -64,4 +65,8 @@ export async function countApplications(status?: ApplicationStatus): Promise<num
     params: { status, page: 1, pageSize: 1 },
   })
   return data.totalCount
+}
+export async function fetchSummary(): Promise<ApplicationSummary> {
+  const { data } = await api.get<ApplicationSummary>('/applications/summary')
+  return data
 }

@@ -23,32 +23,45 @@ import { getErrorMessage } from '../lib/api'
 import { formatDate, timeAgo } from '../lib/format'
 import { queryKeys } from '../lib/queryKeys'
 import { APPLICATION_STATUSES } from '../types/api'
-import type { ApplicationStatus } from '../types/api'
+// import type { ApplicationStatus } from '../types/api'
+import { fetchSummary } from '../api/applicationsApi'
+import type { ApplicationListItem, ApplicationStatus } from '../types/api'
+
 
 interface DashboardData {
   total: number
   counts: Record<ApplicationStatus, number>
-  recent: Awaited<ReturnType<typeof fetchApplications>>['items']
+  recent: ApplicationListItem[]
 }
 
 async function loadDashboard(): Promise<DashboardData> {
-  // No /stats endpoint yet: each status count is a 1-row page, read from totalCount.
-  const [total, wishlist, applied, interview, offer, rejected, recent] = await Promise.all([
-    countApplications(),
-    countApplications('Wishlist'),
-    countApplications('Applied'),
-    countApplications('Interview'),
-    countApplications('Offer'),
-    countApplications('Rejected'),
-    fetchApplications({ page: 1, pageSize: 5 }),
-  ])
-
-  return {
-    total,
-    counts: { Wishlist: wishlist, Applied: applied, Interview: interview, Offer: offer, Rejected: rejected },
-    recent: recent.items,
-  }
+  const summary = await fetchSummary()
+  return { total: summary.total, counts: summary.byStatus, recent: summary.recent }
 }
+// interface DashboardData {
+//   total: number
+//   counts: Record<ApplicationStatus, number>
+//   recent: Awaited<ReturnType<typeof fetchApplications>>['items']
+// }
+
+// async function loadDashboard(): Promise<DashboardData> {
+//   // No /stats endpoint yet: each status count is a 1-row page, read from totalCount.
+//   const [total, wishlist, applied, interview, offer, rejected, recent] = await Promise.all([
+//     countApplications(),
+//     countApplications('Wishlist'),
+//     countApplications('Applied'),
+//     countApplications('Interview'),
+//     countApplications('Offer'),
+//     countApplications('Rejected'),
+//     fetchApplications({ page: 1, pageSize: 5 }),
+//   ])
+
+//   return {
+//     total,
+//     counts: { Wishlist: wishlist, Applied: applied, Interview: interview, Offer: offer, Rejected: rejected },
+//     recent: recent.items,
+//   }
+// }
 
 function greeting(now: Date): string {
   const hour = now.getHours()

@@ -58,3 +58,7 @@ public record ApplicationDetailDto(
     string? JobDescription, ApplicationStatus Status, DateTime? AppliedOn, string? Notes,
     int? ResumeId, DateTime CreatedAt, DateTime? UpdatedAt,
     IReadOnlyList<StatusHistoryDto> History);
+public record ApplicationSummaryDto(
+    int Total,
+    Dictionary<ApplicationStatus, int> ByStatus,
+    IReadOnlyList<ApplicationListItemDto> Recent);

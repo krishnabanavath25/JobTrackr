@@ -182,7 +182,24 @@ public class JobApplicationService : IJobApplicationService
         var exists = await _db.Resumes.AnyAsync(r => r.Id == resumeId && r.UserId == _user.UserId);
         if (!exists) throw new AppValidationException("Resume not found.");
     }
+    public async Task<ApplicationSummaryDto> GetSummaryAsync()
+    {
+        // One SQL query: SELECT Status, COUNT(*) ... GROUP BY Status
+        var counts = await _db.JobApplications
+            .AsNoTracking()
+            .Where(j => j.UserId == _user.UserId)
+            .GroupBy(j => j.Status)
+            .Select(g => new { Status = g.Key, Count = g.Count() })
+            .ToListAsync();
 
+        // Statuses with no rows won't appear in GROUP BY, so fill them with 0
+        var byStatus = Enum.GetValues<ApplicationStatus>()
+            .ToDictionary(s => s, s => counts.FirstOrDefault(c => c.Status == s)?.Count ?? 0);
+
+        var recent = await GetPagedAsync(new ApplicationQuery { Page = 1, PageSize = 5 });
+
+        return new ApplicationSummaryDto(byStatus.Values.Sum(), byStatus, recent.Items);
+    }
     private static ApplicationDetailDto ToDetail(JobApplication j) => new(
         j.Id, j.CompanyId, j.Company.Name, j.Title, j.JobUrl, j.Location,
         j.WorkMode, j.SalaryMin, j.SalaryMax, j.Source, j.JobDescription,
@@ -191,4 +208,9 @@ public class JobApplicationService : IJobApplicationService
             .OrderBy(h => h.CreatedAt)
             .Select(h => new StatusHistoryDto(h.FromStatus, h.ToStatus, h.CreatedAt))
             .ToList());
+
+
+
+
+
 }

@@ -121,3 +121,8 @@ export interface ApiProblem {
   detail?: string
   errors?: string[] | Record<string, string[]>
 }
+export interface ApplicationSummary {
+  total: number
+  byStatus: Record<ApplicationStatus, number>
+  recent: ApplicationListItem[]
+}

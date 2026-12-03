@@ -49,4 +49,8 @@ public class ApplicationsController : ControllerBase
     [HttpDelete("{id:int}")]
     public async Task<IActionResult> Delete(int id)
         => await _service.DeleteAsync(id) ? NoContent() : NotFound();
+
+
+    [HttpGet("summary")]
+    public async Task<IActionResult> GetSummary() => Ok(await _service.GetSummaryAsync());
 }
